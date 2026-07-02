@@ -30,7 +30,7 @@ export async function submitContactForm(
   }
 
   try {
-    await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [CONTACT_TO],
       replyTo: email,
@@ -61,9 +61,15 @@ export async function submitContactForm(
       `,
     });
 
+    if (error) {
+      console.error("[Contact Form] Resend rejected the send:", JSON.stringify(error));
+      return { success: false, error: "Failed to send your message. Please try again or email us directly." };
+    }
+
+    console.log("[Contact Form] Sent successfully, id:", data?.id);
     return { success: true };
   } catch (err) {
-    console.error("[Contact Form] Resend error:", err);
+    console.error("[Contact Form] Unexpected error:", err);
     return { success: false, error: "Failed to send your message. Please try again or email us directly." };
   }
 }
@@ -104,7 +110,7 @@ export async function submitCareerForm(
       attachments.push({ filename: cv.name, content: Buffer.from(buffer) });
     }
 
-    await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [CAREERS_TO],
       replyTo: email,
@@ -141,9 +147,15 @@ export async function submitCareerForm(
       `,
     });
 
+    if (error) {
+      console.error("[Career Form] Resend rejected the send:", JSON.stringify(error));
+      return { success: false, error: "Failed to submit your application. Please try again." };
+    }
+
+    console.log("[Career Form] Sent successfully, id:", data?.id);
     return { success: true };
   } catch (err) {
-    console.error("[Career Form] Resend error:", err);
+    console.error("[Career Form] Unexpected error:", err);
     return { success: false, error: "Failed to submit your application. Please try again." };
   }
 }
